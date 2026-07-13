@@ -1,0 +1,16 @@
+{
+    "name": "airfare-dashboard",
+    "version": "1.0.0",
+    "description": "Consumer Airfare Report - Top 1,000 City-Pair Markets Dashboard",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node server.js"
+    },
+    "dependencies": {
+        "express": "^4.18.2"
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    }
+}
