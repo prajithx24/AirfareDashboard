@@ -100,6 +100,36 @@ const axis = (title, tickCallback) => ({
   },
 });
 
+const shownVisualizations = new Set();
+const visualizations = {
+  trend: renderTrend,
+  scatter: renderScatter,
+  distribution: renderDistribution,
+  concentration: renderConcentration,
+  map: renderMap,
+};
+
+function refreshVisualization(id) {
+  if (shownVisualizations.has(id)) visualizations[id]();
+}
+
+function observeVisualizations() {
+  if (!window.IntersectionObserver) {
+    for (const id of Object.keys(visualizations)) shownVisualizations.add(id);
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const id = entry.target.id;
+      observer.unobserve(entry.target);
+      shownVisualizations.add(id);
+      visualizations[id]();
+    }
+  }, { rootMargin: '260px 0px' });
+  for (const id of Object.keys(visualizations)) observer.observe($(id));
+}
+
 function updateFilters() {
   state.period = $("period").value;
   state.band = $("band").value;
@@ -113,8 +143,8 @@ function selectMarket(route) {
   if (!visible.some((record) => record.route === route)) return;
   state.selected = route;
   renderSelection();
-  renderScatter();
-  renderMap();
+  refreshVisualization("scatter");
+  refreshVisualization("map");
   const index = sortedRecords().findIndex((record) => record.route === route);
   state.page = Math.floor(index / PAGE_SIZE) + 1;
   renderTable();
@@ -154,11 +184,7 @@ function render() {
     `Quarterly high-demand threshold: ${count(current.threshold)} trips/day`,
   );
   renderInsights(stats, prior);
-  renderTrend();
-  renderScatter();
-  renderDistribution();
-  renderConcentration();
-  renderMap();
+  for (const id of Object.keys(visualizations)) refreshVisualization(id);
   renderSelection();
   renderTable();
 }
@@ -758,6 +784,7 @@ async function initialize() {
     $("period").disabled = false;
     $("export").disabled = false;
     $("dashboard").hidden = false;
+    observeVisualizations();
     for (const id of ["period", "band", "screen-only"])
       $(id).addEventListener("change", updateFilters);
     let searchTimer;
