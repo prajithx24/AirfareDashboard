@@ -1,16 +1,22 @@
 {
     "name": "airfare-dashboard",
-    "version": "1.0.0",
-    "description": "Consumer Airfare Report - Top 1,000 City-Pair Markets Dashboard",
+    "version": "2.0.0",
+    "description": "U.S. DOT city-pair pricing and demand analysis case study",
     "main": "server.js",
     "scripts": {
         "start": "node server.js",
         "dev": "node server.js"
     },
     "dependencies": {
-        "express": "^4.18.2"
+        "chart.js": "4.6.3",
+        "compression": "1.8.2",
+        "d3-geo": "3.1.2",
+        "express": "5.3.0",
+        "helmet": "9.0.0",
+        "topojson-client": "3.1.0",
+        "us-atlas": "3.0.1"
     },
     "engines": {
-        "node": ">=18.0.0"
+        "node": ">=22.0.0"
     }
 }

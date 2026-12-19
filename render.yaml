@@ -2,8 +2,9 @@ services:
   - type: web
     name: airfare-dashboard
     env: node
-    buildCommand: npm install
-    startCommand: node server.js
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV
         value: production

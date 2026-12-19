@@ -1,0 +1,828 @@
+{
+  "source": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_place_national.zip",
+  "method": "Census representative place point; first named city of multi-city market",
+  "cities": {
+    "30135": {
+      "place": "Allentown city",
+      "state": "PA",
+      "longitude": -75.478393,
+      "latitude": 40.593648
+    },
+    "30140": {
+      "place": "Albuquerque city",
+      "state": "NM",
+      "longitude": -106.646809,
+      "latitude": 35.10478
+    },
+    "30154": {
+      "place": "Nantucket CDP",
+      "state": "MA",
+      "longitude": -70.095881,
+      "latitude": 41.271448
+    },
+    "30157": {
+      "place": "Eureka city",
+      "state": "CA",
+      "longitude": -124.154191,
+      "latitude": 40.797594
+    },
+    "30158": {
+      "place": "Atlantic City city",
+      "state": "NJ",
+      "longitude": -74.45107,
+      "latitude": 39.377337
+    },
+    "30189": {
+      "place": "Colorado Springs city",
+      "state": "CO",
+      "longitude": -104.760749,
+      "latitude": 38.867255
+    },
+    "30194": {
+      "place": "Dallas city",
+      "state": "TX",
+      "longitude": -96.766513,
+      "latitude": 32.793333
+    },
+    "30198": {
+      "place": "Pittsburgh city",
+      "state": "PA",
+      "longitude": -79.975676,
+      "latitude": 40.439936
+    },
+    "30255": {
+      "place": "Huntsville city",
+      "state": "AL",
+      "longitude": -86.67667,
+      "latitude": 34.69772
+    },
+    "30257": {
+      "place": "Albany city",
+      "state": "NY",
+      "longitude": -73.798353,
+      "latitude": 42.665745
+    },
+    "30279": {
+      "place": "Amarillo city",
+      "state": "TX",
+      "longitude": -101.830194,
+      "latitude": 35.199903
+    },
+    "30325": {
+      "place": "Denver city",
+      "state": "CO",
+      "longitude": -104.881105,
+      "latitude": 39.76185
+    },
+    "30372": {
+      "place": "Aspen city",
+      "state": "CO",
+      "longitude": -106.836807,
+      "latitude": 39.195154
+    },
+    "30397": {
+      "place": "Atlanta city",
+      "state": "GA",
+      "longitude": -84.422675,
+      "latitude": 33.762909
+    },
+    "30408": {
+      "place": "Appleton city",
+      "state": "WI",
+      "longitude": -88.388284,
+      "latitude": 44.278873
+    },
+    "30423": {
+      "place": "Austin city",
+      "state": "TX",
+      "longitude": -97.754134,
+      "latitude": 30.298622
+    },
+    "30431": {
+      "place": "Asheville city",
+      "state": "NC",
+      "longitude": -82.552725,
+      "latitude": 35.570972
+    },
+    "30436": {
+      "place": "Tucson city",
+      "state": "AZ",
+      "longitude": -110.870773,
+      "latitude": 32.153036
+    },
+    "30466": {
+      "place": "Phoenix city",
+      "state": "AZ",
+      "longitude": -112.090132,
+      "latitude": 33.572154
+    },
+    "30529": {
+      "place": "Hartford city",
+      "state": "CT",
+      "longitude": -72.681579,
+      "latitude": 41.765933
+    },
+    "30559": {
+      "place": "Seattle city",
+      "state": "WA",
+      "longitude": -122.351538,
+      "latitude": 47.619335
+    },
+    "30581": {
+      "place": "Bangor city",
+      "state": "ME",
+      "longitude": -68.788767,
+      "latitude": 44.829625
+    },
+    "30599": {
+      "place": "Birmingham city",
+      "state": "AL",
+      "longitude": -86.797036,
+      "latitude": 33.527174
+    },
+    "30615": {
+      "place": "El Paso city",
+      "state": "TX",
+      "longitude": -106.431106,
+      "latitude": 31.84778
+    },
+    "30627": {
+      "place": "Bismarck city",
+      "state": "ND",
+      "longitude": -100.768568,
+      "latitude": 46.814572
+    },
+    "30647": {
+      "place": "Cleveland city",
+      "state": "OH",
+      "longitude": -81.679435,
+      "latitude": 41.478462
+    },
+    "30666": {
+      "place": "Bellingham city",
+      "state": "WA",
+      "longitude": -122.470179,
+      "latitude": 48.753442
+    },
+    "30676": {
+      "place": "Belleville city",
+      "state": "IL",
+      "longitude": -89.989779,
+      "latitude": 38.515973
+    },
+    "30693": {
+      "place": "Nashville-Davidson metropolitan government (balance)",
+      "state": "TN",
+      "longitude": -86.785002,
+      "latitude": 36.1718
+    },
+    "30713": {
+      "place": "Boise City city",
+      "state": "ID",
+      "longitude": -116.231596,
+      "latitude": 43.59805
+    },
+    "30721": {
+      "place": "Boston city",
+      "state": "MA",
+      "longitude": -71.018253,
+      "latitude": 42.338551
+    },
+    "30785": {
+      "place": "Burlington city",
+      "state": "VT",
+      "longitude": -73.238882,
+      "latitude": 44.491927
+    },
+    "30792": {
+      "place": "Buffalo city",
+      "state": "NY",
+      "longitude": -78.859686,
+      "latitude": 42.892492
+    },
+    "30849": {
+      "place": "Bozeman city",
+      "state": "MT",
+      "longitude": -111.053782,
+      "latitude": 45.683155
+    },
+    "30852": {
+      "place": "Washington city",
+      "state": "DC",
+      "longitude": -77.016524,
+      "latitude": 38.904243
+    },
+    "30868": {
+      "place": "Columbia city",
+      "state": "SC",
+      "longitude": -80.906099,
+      "latitude": 34.040519
+    },
+    "30928": {
+      "place": "Wichita city",
+      "state": "KS",
+      "longitude": -97.345836,
+      "latitude": 37.690638
+    },
+    "30977": {
+      "place": "Chicago city",
+      "state": "IL",
+      "longitude": -87.684939,
+      "latitude": 41.837045
+    },
+    "30990": {
+      "place": "Charlottesville city",
+      "state": "VA",
+      "longitude": -78.485381,
+      "latitude": 38.037658
+    },
+    "30994": {
+      "place": "Charleston city",
+      "state": "SC",
+      "longitude": -79.972896,
+      "latitude": 32.828017
+    },
+    "31003": {
+      "place": "Cedar Rapids city",
+      "state": "IA",
+      "longitude": -91.67917,
+      "latitude": 41.96419
+    },
+    "31057": {
+      "place": "Charlotte city",
+      "state": "NC",
+      "longitude": -80.83099,
+      "latitude": 35.209045
+    },
+    "31066": {
+      "place": "Columbus city",
+      "state": "OH",
+      "longitude": -82.985594,
+      "latitude": 39.985531
+    },
+    "31123": {
+      "place": "St. Louis city",
+      "state": "MO",
+      "longitude": -90.244582,
+      "latitude": 38.635699
+    },
+    "31135": {
+      "place": "Myrtle Beach city",
+      "state": "SC",
+      "longitude": -78.886024,
+      "latitude": 33.71039
+    },
+    "31136": {
+      "place": "Jacksonville city",
+      "state": "FL",
+      "longitude": -81.661603,
+      "latitude": 30.336864
+    },
+    "31252": {
+      "place": "Daytona Beach city",
+      "state": "FL",
+      "longitude": -81.097083,
+      "latitude": 29.19071
+    },
+    "31267": {
+      "place": "Dayton city",
+      "state": "OH",
+      "longitude": -84.199632,
+      "latitude": 39.784743
+    },
+    "31295": {
+      "place": "Detroit city",
+      "state": "MI",
+      "longitude": -83.102237,
+      "latitude": 42.383037
+    },
+    "31423": {
+      "place": "Des Moines city",
+      "state": "IA",
+      "longitude": -93.610243,
+      "latitude": 41.57259
+    },
+    "31453": {
+      "place": "Houston city",
+      "state": "TX",
+      "longitude": -95.388806,
+      "latitude": 29.785743
+    },
+    "31454": {
+      "place": "Orlando city",
+      "state": "FL",
+      "longitude": -81.320242,
+      "latitude": 28.472818
+    },
+    "31481": {
+      "place": "Panama City city",
+      "state": "FL",
+      "longitude": -85.530292,
+      "latitude": 30.239496
+    },
+    "31503": {
+      "place": "Eagle town",
+      "state": "CO",
+      "longitude": -106.821344,
+      "latitude": 39.64322
+    },
+    "31504": {
+      "place": "Valparaiso city",
+      "state": "FL",
+      "longitude": -86.514164,
+      "latitude": 30.489932
+    },
+    "31603": {
+      "place": "Eugene city",
+      "state": "OR",
+      "longitude": -123.119019,
+      "latitude": 44.056848
+    },
+    "31624": {
+      "place": "Key West city",
+      "state": "FL",
+      "longitude": -81.775539,
+      "latitude": 24.565063
+    },
+    "31637": {
+      "place": "Fargo city",
+      "state": "ND",
+      "longitude": -96.82908,
+      "latitude": 46.8647
+    },
+    "31638": {
+      "place": "Fresno city",
+      "state": "CA",
+      "longitude": -119.793359,
+      "latitude": 36.782684
+    },
+    "31648": {
+      "place": "Kalispell city",
+      "state": "MT",
+      "longitude": -114.327645,
+      "latitude": 48.216152
+    },
+    "31650": {
+      "place": "Minneapolis city",
+      "state": "MN",
+      "longitude": -93.26832,
+      "latitude": 44.963324
+    },
+    "31703": {
+      "place": "New York city",
+      "state": "NY",
+      "longitude": -73.938677,
+      "latitude": 40.662712
+    },
+    "31714": {
+      "place": "Fort Myers city",
+      "state": "FL",
+      "longitude": -81.831725,
+      "latitude": 26.617839
+    },
+    "31721": {
+      "place": "Flint city",
+      "state": "MI",
+      "longitude": -83.691971,
+      "latitude": 43.02442
+    },
+    "31775": {
+      "place": "Sioux Falls city",
+      "state": "SD",
+      "longitude": -96.731962,
+      "latitude": 43.540696
+    },
+    "31823": {
+      "place": "Fort Wayne city",
+      "state": "IN",
+      "longitude": -85.142791,
+      "latitude": 41.088193
+    },
+    "31834": {
+      "place": "Fayetteville city",
+      "state": "AR",
+      "longitude": -94.166564,
+      "latitude": 36.071455
+    },
+    "31871": {
+      "place": "Greenville city",
+      "state": "SC",
+      "longitude": -82.362997,
+      "latitude": 34.836902
+    },
+    "31884": {
+      "place": "Spokane city",
+      "state": "WA",
+      "longitude": -117.433322,
+      "latitude": 47.666935
+    },
+    "31986": {
+      "place": "Grand Rapids city",
+      "state": "MI",
+      "longitude": -85.65557,
+      "latitude": 42.961156
+    },
+    "31995": {
+      "place": "Greensboro city",
+      "state": "NC",
+      "longitude": -79.823624,
+      "latitude": 36.09485
+    },
+    "32070": {
+      "place": "Harrisburg city",
+      "state": "PA",
+      "longitude": -76.88502,
+      "latitude": 40.275891
+    },
+    "32206": {
+      "place": "Harlingen city",
+      "state": "TX",
+      "longitude": -97.697383,
+      "latitude": 26.191204
+    },
+    "32211": {
+      "place": "Las Vegas city",
+      "state": "NV",
+      "longitude": -115.264037,
+      "latitude": 36.233499
+    },
+    "32244": {
+      "place": "New Haven city",
+      "state": "CT",
+      "longitude": -72.924953,
+      "latitude": 41.310809
+    },
+    "32265": {
+      "place": "Niagara Falls city",
+      "state": "NY",
+      "longitude": -79.014743,
+      "latitude": 43.092841
+    },
+    "32323": {
+      "place": "Wilmington city",
+      "state": "NC",
+      "longitude": -77.885767,
+      "latitude": 34.209225
+    },
+    "32337": {
+      "place": "Indianapolis city (balance)",
+      "state": "IN",
+      "longitude": -86.145935,
+      "latitude": 39.776664
+    },
+    "32441": {
+      "place": "Jackson town",
+      "state": "WY",
+      "longitude": -110.775267,
+      "latitude": 43.471936
+    },
+    "32448": {
+      "place": "Jackson city",
+      "state": "MS",
+      "longitude": -90.21285,
+      "latitude": 32.315834
+    },
+    "32457": {
+      "place": "San Francisco city",
+      "state": "CA",
+      "longitude": -123.032229,
+      "latitude": 37.727239
+    },
+    "32467": {
+      "place": "Miami city",
+      "state": "FL",
+      "longitude": -80.208615,
+      "latitude": 25.775163
+    },
+    "32575": {
+      "place": "Los Angeles city",
+      "state": "CA",
+      "longitude": -118.410825,
+      "latitude": 34.019394
+    },
+    "32600": {
+      "place": "Little Rock city",
+      "state": "AR",
+      "longitude": -92.358556,
+      "latitude": 34.725393
+    },
+    "32896": {
+      "place": "Lubbock city",
+      "state": "TX",
+      "longitude": -101.888883,
+      "latitude": 33.561901
+    },
+    "32898": {
+      "place": "Latrobe borough",
+      "state": "PA",
+      "longitude": -79.382596,
+      "latitude": 40.312434
+    },
+    "33044": {
+      "place": "Louisville city",
+      "state": "KY",
+      "longitude": -85.740614,
+      "latitude": 38.224728
+    },
+    "33105": {
+      "place": "Cincinnati city",
+      "state": "OH",
+      "longitude": -84.505829,
+      "latitude": 39.140183
+    },
+    "33158": {
+      "place": "Midland city",
+      "state": "TX",
+      "longitude": -102.113467,
+      "latitude": 32.024642
+    },
+    "33192": {
+      "place": "Sacramento city",
+      "state": "CA",
+      "longitude": -121.468161,
+      "latitude": 38.567694
+    },
+    "33195": {
+      "place": "Tampa city",
+      "state": "FL",
+      "longitude": -82.479673,
+      "latitude": 27.970086
+    },
+    "33198": {
+      "place": "Kansas City city",
+      "state": "MO",
+      "longitude": -94.550313,
+      "latitude": 39.125155
+    },
+    "33214": {
+      "place": "San Antonio city",
+      "state": "TX",
+      "longitude": -98.524635,
+      "latitude": 29.462809
+    },
+    "33244": {
+      "place": "Memphis city",
+      "state": "TN",
+      "longitude": -89.968511,
+      "latitude": 35.109164
+    },
+    "33256": {
+      "place": "Mission city",
+      "state": "TX",
+      "longitude": -98.325221,
+      "latitude": 26.20406
+    },
+    "33264": {
+      "place": "Medford city",
+      "state": "OR",
+      "longitude": -122.851762,
+      "latitude": 42.336006
+    },
+    "33316": {
+      "place": "Omaha city",
+      "state": "NE",
+      "longitude": -96.053475,
+      "latitude": 41.262705
+    },
+    "33342": {
+      "place": "Milwaukee city",
+      "state": "WI",
+      "longitude": -87.966695,
+      "latitude": 43.063348
+    },
+    "33485": {
+      "place": "Madison city",
+      "state": "WI",
+      "longitude": -89.429856,
+      "latitude": 43.087815
+    },
+    "33486": {
+      "place": "Missoula city",
+      "state": "MT",
+      "longitude": -114.026136,
+      "latitude": 46.874359
+    },
+    "33495": {
+      "place": "New Orleans city",
+      "state": "LA",
+      "longitude": -89.934502,
+      "latitude": 30.05342
+    },
+    "33541": {
+      "place": "Vineyard Haven CDP",
+      "state": "MA",
+      "longitude": -70.607459,
+      "latitude": 41.457176
+    },
+    "33570": {
+      "place": "San Diego city",
+      "state": "CA",
+      "longitude": -117.120923,
+      "latitude": 32.830391
+    },
+    "33667": {
+      "place": "Norfolk city",
+      "state": "VA",
+      "longitude": -76.244641,
+      "latitude": 36.923015
+    },
+    "33728": {
+      "place": "Pensacola city",
+      "state": "FL",
+      "longitude": -87.191242,
+      "latitude": 30.440989
+    },
+    "33851": {
+      "place": "Oklahoma City city",
+      "state": "OK",
+      "longitude": -97.513657,
+      "latitude": 35.467079
+    },
+    "33933": {
+      "place": "Worcester city",
+      "state": "MA",
+      "longitude": -71.807783,
+      "latitude": 42.269478
+    },
+    "34004": {
+      "place": "Everett city",
+      "state": "WA",
+      "longitude": -122.189895,
+      "latitude": 47.965413
+    },
+    "34027": {
+      "place": "West Palm Beach city",
+      "state": "FL",
+      "longitude": -80.127038,
+      "latitude": 26.745114
+    },
+    "34057": {
+      "place": "Portland city",
+      "state": "OR",
+      "longitude": -122.649971,
+      "latitude": 45.536951
+    },
+    "34082": {
+      "place": "Punta Gorda city",
+      "state": "FL",
+      "longitude": -82.065812,
+      "latitude": 26.897754
+    },
+    "34100": {
+      "place": "Philadelphia city",
+      "state": "PA",
+      "longitude": -75.133346,
+      "latitude": 40.009376
+    },
+    "34108": {
+      "place": "Peoria city",
+      "state": "IL",
+      "longitude": -89.617198,
+      "latitude": 40.751641
+    },
+    "34252": {
+      "place": "Pasco city",
+      "state": "WA",
+      "longitude": -119.121426,
+      "latitude": 46.266113
+    },
+    "34259": {
+      "place": "Portsmouth city",
+      "state": "NH",
+      "longitude": -70.780349,
+      "latitude": 43.060594
+    },
+    "34262": {
+      "place": "Palm Springs city",
+      "state": "CA",
+      "longitude": -116.53828,
+      "latitude": 33.803361
+    },
+    "34314": {
+      "place": "Provo city",
+      "state": "UT",
+      "longitude": -111.645057,
+      "latitude": 40.245312
+    },
+    "34321": {
+      "place": "Portland city",
+      "state": "ME",
+      "longitude": -70.185305,
+      "latitude": 43.633157
+    },
+    "34433": {
+      "place": "Santa Rosa city",
+      "state": "CA",
+      "longitude": -122.706181,
+      "latitude": 38.445824
+    },
+    "34489": {
+      "place": "Bend city",
+      "state": "OR",
+      "longitude": -121.307991,
+      "latitude": 44.056683
+    },
+    "34492": {
+      "place": "Raleigh city",
+      "state": "NC",
+      "longitude": -78.641042,
+      "latitude": 35.831868
+    },
+    "34524": {
+      "place": "Richmond city",
+      "state": "VA",
+      "longitude": -77.476009,
+      "latitude": 37.531399
+    },
+    "34570": {
+      "place": "Reno city",
+      "state": "NV",
+      "longitude": -119.849907,
+      "latitude": 39.549097
+    },
+    "34576": {
+      "place": "Rochester city",
+      "state": "NY",
+      "longitude": -77.616891,
+      "latitude": 43.169927
+    },
+    "34614": {
+      "place": "Salt Lake City city",
+      "state": "UT",
+      "longitude": -111.930991,
+      "latitude": 40.776928
+    },
+    "34653": {
+      "place": "Tulsa city",
+      "state": "OK",
+      "longitude": -95.902316,
+      "latitude": 36.127949
+    },
+    "34685": {
+      "place": "Savannah city",
+      "state": "GA",
+      "longitude": -81.194157,
+      "latitude": 32.012457
+    },
+    "34689": {
+      "place": "Santa Barbara city",
+      "state": "CA",
+      "longitude": -119.713714,
+      "latitude": 34.403592
+    },
+    "34696": {
+      "place": "South Bend city",
+      "state": "IN",
+      "longitude": -86.268809,
+      "latitude": 41.676643
+    },
+    "34699": {
+      "place": "Steamboat Springs city",
+      "state": "CO",
+      "longitude": -106.822919,
+      "latitude": 40.475578
+    },
+    "34761": {
+      "place": "Sanford city",
+      "state": "FL",
+      "longitude": -81.274601,
+      "latitude": 28.789401
+    },
+    "34986": {
+      "place": "Sarasota city",
+      "state": "FL",
+      "longitude": -82.543721,
+      "latitude": 27.338257
+    },
+    "35096": {
+      "place": "Syracuse city",
+      "state": "NY",
+      "longitude": -76.143554,
+      "latitude": 43.040998
+    },
+    "35249": {
+      "place": "Tallahassee city",
+      "state": "FL",
+      "longitude": -84.252272,
+      "latitude": 30.453529
+    },
+    "35356": {
+      "place": "Trenton city",
+      "state": "NJ",
+      "longitude": -74.763624,
+      "latitude": 40.223841
+    },
+    "35412": {
+      "place": "Knoxville city",
+      "state": "TN",
+      "longitude": -83.94927,
+      "latitude": 35.97068
+    },
+    "35628": {
+      "place": "Vero Beach city",
+      "state": "FL",
+      "longitude": -80.393136,
+      "latitude": 27.64722
+    }
+  }
+}

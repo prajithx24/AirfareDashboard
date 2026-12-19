@@ -1,1001 +1,425 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Airfare Intelligence · Top City-Pair Markets</title>
-  <meta name="description" content="Interactive dashboard for U.S. DOT Consumer Airfare Report – Top 1,000 City-Pair Markets. Analyze routes, fares, and passenger volumes." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
-  <style>
-    /* ─── DESIGN TOKENS ─────────────────────────────────────────── */
-    :root {
-      --bg:        #07070d;
-      --bg-card:   rgba(16, 16, 26, 0.85);
-      --border:    rgba(255,255,255,0.07);
-      --accent:    #6366f1;
-      --accent-dim: rgba(99,102,241,0.15);
-      --accent2:   #818cf8;
-      --text-1:    #e8e8f0;
-      --text-2:    #8888aa;
-      --text-3:    #55556a;
-      --green:     #22d3a1;
-      --red:       #f87171;
-      --yellow:    #fbbf24;
-      --radius:    14px;
-      --radius-sm: 8px;
-      --shadow:    0 4px 24px rgba(0,0,0,0.5);
-      --font:      'Inter', sans-serif;
-      --transition: 200ms ease-out;
-    }
-
-    /* ─── RESET ─────────────────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--text-1);
-      font-family: var(--font);
-      font-size: 14px;
-      line-height: 1.6;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    ::selection { background: var(--accent-dim); }
-
-    /* ─── SCROLLBAR ──────────────────────────────────────────────── */
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
-
-    /* ─── LAYOUT WRAPPER ─────────────────────────────────────────── */
-    .shell {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 28px 24px 60px;
-    }
-
-    /* ─── TOP BAR ────────────────────────────────────────────────── */
-    .topbar {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 32px;
-      flex-wrap: wrap;
-    }
-    .topbar-brand h1 {
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.3px;
-      color: var(--text-1);
-    }
-    .topbar-brand span {
-      font-size: 12px;
-      color: var(--text-2);
-      display: block;
-      margin-top: 2px;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--accent-dim);
-      border: 1px solid rgba(99,102,241,0.3);
-      color: var(--accent2);
-      font-size: 11px;
-      font-weight: 500;
-      padding: 3px 9px;
-      border-radius: 99px;
-      margin-top: 6px;
-    }
-    .badge::before {
-      content: '';
-      width: 6px; height: 6px;
-      background: var(--accent);
-      border-radius: 50%;
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0%,100% { opacity:1; }
-      50% { opacity:0.3; }
-    }
-
-    /* ─── FILTERS ────────────────────────────────────────────────── */
-    .filters {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .filter-label {
-      font-size: 11px;
-      color: var(--text-3);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-    select, input[type="range"] {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-1);
-      border-radius: var(--radius-sm);
-      padding: 6px 10px;
-      font-family: var(--font);
-      font-size: 12px;
-      outline: none;
-      cursor: pointer;
-      transition: border-color var(--transition);
-    }
-    select:hover, select:focus { border-color: var(--accent); }
-    input[type="range"] {
-      padding: 0;
-      width: 110px;
-      accent-color: var(--accent);
-    }
-    .range-label {
-      font-size: 12px;
-      color: var(--text-2);
-      min-width: 44px;
-    }
-    .btn-export {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent-dim);
-      border: 1px solid rgba(99,102,241,0.35);
-      color: var(--accent2);
-      font-family: var(--font);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 14px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: background var(--transition), border-color var(--transition);
-    }
-    .btn-export:hover {
-      background: rgba(99,102,241,0.25);
-      border-color: var(--accent);
-    }
-
-    /* ─── CARD BASE ──────────────────────────────────────────────── */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      backdrop-filter: blur(12px);
-      box-shadow: var(--shadow);
-      opacity: 0;
-      transform: translateY(8px);
-      animation: fadeUp 400ms ease-out forwards;
-    }
-    @keyframes fadeUp {
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .card-title {
-      font-size: 11px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-3);
-      margin-bottom: 14px;
-    }
-
-    /* ─── KPI ROW ────────────────────────────────────────────────── */
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .kpi-card {
-      padding: 18px 20px;
-    }
-    .kpi-card .card-title { margin-bottom: 6px; }
-    .kpi-value {
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -1px;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      color: var(--text-1);
-    }
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--text-2);
-      margin-top: 4px;
-    }
-    .kpi-delta {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 500;
-      margin-top: 6px;
-    }
-    .kpi-delta.up { color: var(--green); }
-    .kpi-delta.down { color: var(--red); }
-    .kpi-delta.neutral { color: var(--yellow); }
-
-    /* ─── CHART ROW ──────────────────────────────────────────────── */
-    .chart-row {
-      display: grid;
-      grid-template-columns: 6fr 4fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .chart-row2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .chart-container {
-      position: relative;
-      width: 100%;
-    }
-
-    /* ─── SVG MAP ────────────────────────────────────────────────── */
-    #routeMap {
-      width: 100%;
-      height: 260px;
-    }
-    .map-state { fill: #12121f; stroke: #1e1e30; stroke-width: 0.8; }
-    .map-arc {
-      fill: none;
-      stroke: var(--accent);
-      stroke-width: 1.5;
-      opacity: 0.7;
-      transition: opacity var(--transition);
-    }
-    .map-arc:hover { opacity: 1; stroke-width: 2.5; }
-    .map-city-dot { fill: var(--accent2); r: 3; }
-
-    /* ─── DATA TABLE ─────────────────────────────────────────────── */
-    .table-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .table-search {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      color: var(--text-1);
-      border-radius: var(--radius-sm);
-      padding: 7px 12px;
-      font-family: var(--font);
-      font-size: 12px;
-      outline: none;
-      width: 220px;
-      transition: border-color var(--transition);
-    }
-    .table-search:focus { border-color: var(--accent); }
-    .table-search::placeholder { color: var(--text-3); }
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      font-variant-numeric: tabular-nums;
-    }
-    thead th {
-      text-align: left;
-      padding: 9px 12px;
-      font-size: 10.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-3);
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-      transition: color var(--transition);
-    }
-    thead th:hover { color: var(--text-1); }
-    thead th .sort-icon { margin-left: 4px; opacity: 0.4; }
-    thead th.active-sort { color: var(--accent2); }
-    thead th.active-sort .sort-icon { opacity: 1; }
-    tbody tr {
-      border-bottom: 1px solid rgba(255,255,255,0.03);
-      transition: background var(--transition);
-      cursor: pointer;
-    }
-    tbody tr:hover { background: rgba(99,102,241,0.07); }
-    tbody tr.highlighted { background: rgba(99,102,241,0.15); }
-    tbody td { padding: 9px 12px; color: var(--text-2); }
-    tbody td:first-child { color: var(--text-3); font-size: 11px; }
-    tbody td.city { color: var(--text-1); font-weight: 500; }
-    .fare-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-size: 11.5px;
-      font-weight: 600;
-      background: rgba(99,102,241,0.12);
-      color: var(--accent2);
-    }
-    .fare-high { background: rgba(248,113,113,0.12); color: var(--red); }
-    .fare-low  { background: rgba(34,211,161,0.12); color: var(--green); }
-
-    /* ─── PAGINATION ─────────────────────────────────────────────── */
-    .pagination {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 14px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .page-info { font-size: 11px; color: var(--text-3); }
-    .page-btns { display: flex; gap: 4px; }
-    .page-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-2);
-      font-family: var(--font);
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all var(--transition);
-    }
-    .page-btn:hover { border-color: var(--accent); color: var(--text-1); }
-    .page-btn.active {
-      background: var(--accent-dim);
-      border-color: var(--accent);
-      color: var(--accent2);
-    }
-
-    /* ─── FOOTER ─────────────────────────────────────────────────── */
-    .footer {
-      text-align: center;
-      margin-top: 40px;
-      font-size: 11px;
-      color: var(--text-3);
-    }
-    .footer a { color: var(--text-3); text-decoration: none; }
-    .footer a:hover { color: var(--accent2); }
-
-    /* ─── STAGGER DELAYS ──────────────────────────────────────────── */
-    .card:nth-child(1)  { animation-delay: 0ms; }
-    .card:nth-child(2)  { animation-delay: 50ms; }
-    .card:nth-child(3)  { animation-delay: 100ms; }
-    .card:nth-child(4)  { animation-delay: 150ms; }
-
-    /* ─── RESPONSIVE ─────────────────────────────────────────────── */
-    @media (max-width: 900px) {
-      .kpi-row { grid-template-columns: repeat(2,1fr); }
-      .chart-row, .chart-row2 { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 560px) {
-      .kpi-row { grid-template-columns: 1fr 1fr; }
-      .topbar { flex-direction: column; }
-      .filters { flex-direction: column; align-items: flex-start; }
-    }
-  </style>
-</head>
-
-<body>
-<div class="shell">
-
-  <!-- ═══ TOP BAR ═══════════════════════════════════════════════ -->
-  <div class="topbar">
-    <div class="topbar-brand">
-      <h1>Airfare Intelligence</h1>
-      <span>Consumer Airfare Report · Table 2 · Top 1,000 U.S. City-Pair Markets</span>
-      <div class="badge">DOT Open Data</div>
-    </div>
-    <div class="filters" id="filterBar">
-      <span class="filter-label">Year</span>
-      <select id="yearFilter" aria-label="Filter by year"></select>
-      <span class="filter-label">Max Fare</span>
-      <input type="range" id="fareRange" min="50" max="700" value="700" step="10" aria-label="Max fare filter" />
-      <span class="range-label" id="fareRangeLabel">$700</span>
-      <span class="filter-label">Distance</span>
-      <select id="distanceFilter" aria-label="Filter by distance">
-        <option value="all">All</option>
-        <option value="short">Short (&lt;500mi)</option>
-        <option value="mid">Mid (500–1500mi)</option>
-        <option value="long">Long (&gt;1500mi)</option>
-      </select>
-      <button class="btn-export" id="exportBtn" aria-label="Export to CSV">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-        Export CSV
-      </button>
-    </div>
-  </div>
-
-  <!-- ═══ KPI CARDS ══════════════════════════════════════════════ -->
-  <div class="kpi-row" id="kpiRow">
-    <div class="card kpi-card">
-      <div class="card-title">Total Routes</div>
-      <div class="kpi-value" id="kpiRoutes">—</div>
-      <div class="kpi-sub">City-pair markets tracked</div>
-      <div class="kpi-delta neutral" id="kpiRouteDelta">— visible</div>
-    </div>
-    <div class="card kpi-card" style="animation-delay:50ms">
-      <div class="card-title">Avg Annual Fare</div>
-      <div class="kpi-value" id="kpiAvgFare">—</div>
-      <div class="kpi-sub">Across filtered routes</div>
-      <div class="kpi-delta up" id="kpiFareDelta">—</div>
-    </div>
-    <div class="card kpi-card" style="animation-delay:100ms">
-      <div class="card-title">Highest Fare Route</div>
-      <div class="kpi-value" id="kpiMaxFare">—</div>
-      <div class="kpi-sub" id="kpiMaxRoute">—</div>
-      <div class="kpi-delta down">Premium corridor ↑</div>
-    </div>
-    <div class="card kpi-card" style="animation-delay:150ms">
-      <div class="card-title">Lowest Fare Route</div>
-      <div class="kpi-value" id="kpiMinFare">—</div>
-      <div class="kpi-sub" id="kpiMinRoute">—</div>
-      <div class="kpi-delta up">Budget corridor ↓</div>
-    </div>
-  </div>
-
-  <!-- ═══ ROW 2: BAR + HISTOGRAM ════════════════════════════════ -->
-  <div class="chart-row">
-    <div class="card" style="animation-delay:200ms">
-      <div class="card-title">Top 20 Routes by Annual Avg Fare</div>
-      <div class="chart-container" style="height:300px">
-        <canvas id="barChart" aria-label="Top 20 routes bar chart"></canvas>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A business analysis case study of U.S. airfare, demand, and carrier concentration using official DOT city-pair market data."
+    />
+    <meta name="theme-color" content="#0e1220" />
+    <title>Airfare Intelligence | Market analysis by Prajith P</title>
+    <link rel="stylesheet" href="/dashboard.css" />
+    <script defer src="/assets/chart.umd.min.js"></script>
+    <script type="module" src="/dashboard.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a href="#overview" class="brand"
+          ><span class="mark" aria-hidden="true">✈</span> Airfare
+          Intelligence</a
+        >
+        <nav aria-label="Dashboard navigation">
+          <a href="#overview">Overview</a><a href="#markets">Markets</a
+          ><a href="#methodology">Methodology</a>
+        </nav>
+        <a class="portfolio-link" href="https://prajithp.vercel.app/"
+          >Prajith P <span aria-hidden="true">↗</span></a
+        >
       </div>
-    </div>
-    <div class="card" style="animation-delay:250ms">
-      <div class="card-title">Fare Distribution (Histogram)</div>
-      <div class="chart-container" style="height:300px">
-        <canvas id="histChart" aria-label="Fare distribution histogram"></canvas>
+    </header>
+    <main class="shell" id="overview">
+      <section class="case-hero" aria-labelledby="case-title">
+        <div>
+          <p class="eyebrow">
+            Business analysis case study / U.S. domestic aviation
+          </p>
+          <h1 id="case-title">Where should pricing teams look closer?</h1>
+          <p class="intro">
+            Explore demand, passenger-weighted fares and carrier concentration
+            across the largest U.S. city-pair markets. Identify high-demand,
+            premium-fare corridors that merit deeper competitive review.
+          </p>
+          <div class="source-line">
+            <a
+              href="https://data.transportation.gov/Aviation/Consumer-Airfare-Report-Table-1-Top-1-000-Contiguo/4f3n-jbg2"
+              target="_blank"
+              rel="noopener noreferrer"
+              >U.S. DOT Consumer Airfare Report, Table 1 ↗</a
+            ><span id="snapshot-label">Loading verified dataset…</span>
+          </div>
+        </div>
+        <div class="decision-card">
+          <p class="eyebrow">Decision framework</p>
+          <h2>Screen demand, fare premium and concentration.</h2>
+          <p>
+            Flag markets with high passenger demand, fares at least 10% above
+            their distance-band benchmark, and a largest-carrier share of at
+            least 50%.
+          </p>
+          <a href="#methodology">Review the screening method ↓</a>
+        </div>
+      </section>
+
+      <section class="filters" aria-label="Dashboard controls">
+        <label
+          >Quarter
+          <select id="period" disabled></select
+        ></label>
+        <label
+          >Distance band
+          <select id="band">
+            <option value="all">All distances</option>
+            <option value="short">Under 500 mi</option>
+            <option value="medium">500–1,499 mi</option>
+            <option value="long">1,500 mi and above</option>
+          </select></label
+        >
+        <label class="search"
+          >Search city or route
+          <input id="search" type="search" placeholder="e.g. New York, Miami"
+        /></label>
+        <label class="checkbox"
+          ><input id="screen-only" type="checkbox" /> Screened markets
+          only</label
+        >
+        <button id="reset" type="button" class="secondary">Reset</button>
+        <button id="export" type="button" class="primary" disabled>
+          Export CSV <span aria-hidden="true">↓</span>
+        </button>
+      </section>
+      <p id="status" role="status" aria-live="polite">
+        Loading the DOT snapshot…
+      </p>
+      <div id="dashboard" hidden>
+        <section class="kpis" aria-label="Performance indicators">
+          <article class="metric">
+            <p>Markets in view</p>
+            <strong id="count">—</strong><small id="count-note">—</small>
+          </article>
+          <article class="metric">
+            <p>Daily passenger trips</p>
+            <strong id="demand">—</strong
+            ><small>One-way trips per day, across listed markets</small>
+          </article>
+          <article class="metric">
+            <p>Weighted average fare</p>
+            <strong id="fare">—</strong><small id="fare-note">—</small>
+          </article>
+          <article class="metric accent-metric">
+            <p>Markets meeting screen</p>
+            <strong id="screen-count">—</strong
+            ><small id="screen-note">—</small>
+          </article>
+        </section>
+        <section class="insights" aria-labelledby="insights-heading">
+          <div class="section-label">
+            <h2 id="insights-heading">Decision signals</h2>
+            <span>Computed from the active quarter</span>
+          </div>
+          <div class="insights-grid">
+            <article>
+              <span class="insight-tag">Demand</span>
+              <p id="insight-demand">—</p>
+            </article>
+            <article>
+              <span class="insight-tag">Price & competition</span>
+              <p id="insight-screen">—</p>
+            </article>
+            <article>
+              <span class="insight-tag">Next action</span>
+              <p id="insight-next">—</p>
+            </article>
+          </div>
+        </section>
+        <section class="chart-grid" aria-label="Market analysis visualizations">
+          <article class="panel wide">
+            <div class="panel-heading">
+              <div>
+                <h2>Quarterly fare & demand</h2>
+                <p>
+                  Passenger-weighted average fare and daily volume, with
+                  distance and city filters.
+                </p>
+              </div>
+              <span class="chart-label">2024–2026</span>
+            </div>
+            <div class="chart tall">
+              <canvas
+                id="trend"
+                aria-label="Quarterly weighted fare and passenger demand chart"
+                role="img"
+              ></canvas>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Fare premium vs demand</h2>
+                <p>
+                  Click a market to inspect it. The shaded region marks demand
+                  and fare-premium thresholds; amber points additionally meet
+                  the carrier-share rule.
+                </p>
+              </div>
+            </div>
+            <div class="chart tall">
+              <canvas
+                id="scatter"
+                aria-label="Scatter chart of fare premium and daily passenger trips"
+                role="img"
+              ></canvas>
+            </div>
+            <div class="chart-legend">
+              <span><i class="dot standard"></i> Other markets</span
+              ><span><i class="dot screened"></i> Screened markets</span
+              ><span><i class="dot selected"></i> Selected</span>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Fare distribution</h2>
+                <p>Market count by one-way average fare in $50 bands.</p>
+              </div>
+            </div>
+            <div class="chart">
+              <canvas
+                id="distribution"
+                aria-label="Histogram of market average fares"
+                role="img"
+              ></canvas>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Largest-carrier share</h2>
+                <p>
+                  Distribution of markets by leading carrier share. It is a
+                  concentration indicator, not an HHI.
+                </p>
+              </div>
+            </div>
+            <div class="chart">
+              <canvas
+                id="concentration"
+                aria-label="Market concentration distribution"
+                role="img"
+              ></canvas>
+            </div>
+          </article>
+        </section>
+
+        <section
+          id="markets"
+          class="market-section"
+          aria-labelledby="markets-heading"
+        >
+          <div class="section-label">
+            <h2 id="markets-heading">Explore the network</h2>
+            <span>Click a corridor or a table row to inspect the market</span>
+          </div>
+          <div class="market-grid">
+            <article class="panel map-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Top corridors by daily demand</h3>
+                  <p>
+                    Top 15 in the current view, plus selected market. Route
+                    points are representative city coordinates.
+                  </p>
+                </div>
+              </div>
+              <svg
+                id="map"
+                viewBox="0 0 960 530"
+                role="group"
+                aria-label="Map of United States city-pair airfare corridors"
+              ></svg>
+              <div class="chart-legend">
+                <span><i class="dot standard"></i> Top corridors</span
+                ><span><i class="dot screened"></i> Screened</span
+                ><span><i class="dot selected"></i> Selected</span>
+              </div>
+            </article>
+            <article class="panel route-panel" aria-labelledby="route-heading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Market detail</p>
+                  <h3 id="route-heading">Select a corridor</h3>
+                </div>
+                <span id="route-flag" class="chart-label">—</span>
+              </div>
+              <dl class="route-metrics">
+                <div>
+                  <dt>Market average fare</dt>
+                  <dd id="route-fare">—</dd>
+                </div>
+                <div>
+                  <dt>Daily passenger trips</dt>
+                  <dd id="route-demand">—</dd>
+                </div>
+                <div>
+                  <dt>Distance</dt>
+                  <dd id="route-distance">—</dd>
+                </div>
+                <div>
+                  <dt>Fare premium vs band</dt>
+                  <dd id="route-premium">—</dd>
+                </div>
+              </dl>
+              <div class="route-carrier">
+                <span>Largest carrier</span><strong id="largest">—</strong>
+                <div class="share-track"><div id="share-fill"></div></div>
+                <span>Lowest-fare carrier</span><strong id="lowest">—</strong>
+              </div>
+              <p id="route-yoy" class="route-note">—</p>
+              <p id="route-action" class="route-action">—</p>
+            </article>
+          </div>
+          <article class="panel table-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>City-pair market table</h3>
+                <p>
+                  Sort and inspect underlying records, or export the filtered
+                  data. On narrow screens, scroll sideways for all columns.
+                </p>
+              </div>
+              <span id="table-result" class="chart-label">—</span>
+            </div>
+            <div
+              class="table-wrap"
+              tabindex="0"
+              role="region"
+              aria-label="Scrollable city-pair market table"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <button data-sort="origin">Market</button>
+                    </th>
+                    <th scope="col">
+                      <button data-sort="passengers">Daily trips</button>
+                    </th>
+                    <th scope="col">
+                      <button data-sort="fare">Average fare</button>
+                    </th>
+                    <th scope="col">
+                      <button data-sort="miles">Miles</button>
+                    </th>
+                    <th scope="col">
+                      <button data-sort="premium">Premium</button>
+                    </th>
+                    <th scope="col">
+                      <button data-sort="largestShare">Leader share</button>
+                    </th>
+                    <th scope="col">Screen</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span id="page-label">—</span>
+              <div>
+                <button class="secondary" id="previous" type="button">
+                  Previous</button
+                ><button class="secondary" id="next" type="button">Next</button>
+              </div>
+            </div>
+          </article>
+        </section>
+        <section
+          id="methodology"
+          class="methodology"
+          aria-labelledby="method-heading"
+        >
+          <div class="section-label">
+            <h2 id="method-heading">How the analysis works</h2>
+            <span>Reproducible, transparent and decision-oriented</span>
+          </div>
+          <div class="method-grid">
+            <article class="panel">
+              <h3>Business question & scope</h3>
+              <p>
+                Which high-demand city-pair markets should a pricing or
+                competitive strategy team prioritize for investigation? The
+                analysis uses the DOT's quarterly Table 1 for the contiguous
+                U.S. markets. It is a portfolio case study, not an actual
+                airline engagement.
+              </p>
+            </article>
+            <article class="panel">
+              <h3>Method & validation</h3>
+              <p>
+                The source extract is checked for unique market-quarter keys,
+                matching row totals and valid demand, fare, distance and share
+                values. The fare benchmark is weighted by passenger trips within
+                each distance band and quarter.
+              </p>
+              <p>
+                High demand is at or above the 75th percentile of daily
+                passenger trips in that quarter. A screen also requires a fare
+                premium of at least 10% and leading-carrier share of at least
+                50%. Thresholds are analyst-defined and support triage.
+              </p>
+            </article>
+            <article class="panel">
+              <h3>What the result can support</h3>
+              <p>
+                Use flagged corridors to guide further investigation of carrier
+                schedules, service quality, fare classes, capacity and route
+                economics. Aggregated average fares include multiple service and
+                fare types and are not individual ticket quotes. Observed
+                concentration does not prove a causal price effect.
+              </p>
+              <p>
+                Trends reflect the markets reported each quarter, which can
+                change. Selected route YoY comparisons use the same market in
+                the same prior-year quarter when present.
+              </p>
+            </article>
+          </div>
+          <p class="sources">
+            Sources:
+            <a
+              href="https://www.transportation.gov/policy/aviation-policy/air-fare-information-consumers"
+              target="_blank"
+              rel="noopener noreferrer"
+              >DOT table definitions</a
+            >
+            ·
+            <a
+              href="https://data.transportation.gov/Aviation/Consumer-Airfare-Report-Table-1-Top-1-000-Contiguo/4f3n-jbg2"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Table 1 data</a
+            >
+            ·
+            <a
+              href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2025.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Census place coordinates</a
+            >
+            ·
+            <a
+              href="https://github.com/prajithx24/AirfareDashboard"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Source and replication scripts</a
+            >.
+          </p>
+        </section>
       </div>
-    </div>
-  </div>
-
-  <!-- ═══ ROW 3: MAP + TREND LINE ═══════════════════════════════ -->
-  <div class="chart-row2">
-    <div class="card" style="animation-delay:300ms">
-      <div class="card-title">Top 10 Routes – U.S. Network Map</div>
-      <svg id="routeMap" viewBox="0 -20 960 560" aria-label="Route map"></svg>
-    </div>
-    <div class="card" style="animation-delay:350ms">
-      <div class="card-title">Year-over-Year Average Fare Trend</div>
-      <div class="chart-container" style="height:260px">
-        <canvas id="lineChart" aria-label="Year over year fare trend"></canvas>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══ DATA TABLE ══════════════════════════════════════════════ -->
-  <div class="card" style="animation-delay:400ms">
-    <div class="table-header">
-      <div class="card-title" style="margin:0">City-Pair Market Data</div>
-      <input class="table-search" id="tableSearch" type="search" placeholder="Search city, route…" aria-label="Search table" />
-    </div>
-    <div class="table-wrap">
-      <table id="dataTable" aria-label="City-pair market data table">
-        <thead>
-          <tr>
-            <th data-col="rank">Rank <span class="sort-icon">↕</span></th>
-            <th data-col="origin" class="active-sort">Origin <span class="sort-icon">↑</span></th>
-            <th data-col="dest">Destination <span class="sort-icon">↕</span></th>
-            <th data-col="passengers">Passengers (k) <span class="sort-icon">↕</span></th>
-            <th data-col="q1">Q1 Fare <span class="sort-icon">↕</span></th>
-            <th data-col="q2">Q2 Fare <span class="sort-icon">↕</span></th>
-            <th data-col="q3">Q3 Fare <span class="sort-icon">↕</span></th>
-            <th data-col="q4">Q4 Fare <span class="sort-icon">↕</span></th>
-            <th data-col="annual_fare">Annual Avg <span class="sort-icon">↕</span></th>
-            <th data-col="nsmiles">Distance (mi) <span class="sort-icon">↕</span></th>
-            <th data-col="fare_per_mile">¢/Mile <span class="sort-icon">↕</span></th>
-            <th data-col="year">Year <span class="sort-icon">↕</span></th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-    </div>
-    <div class="pagination">
-      <div class="page-info" id="pageInfo"></div>
-      <div class="page-btns" id="pageBtns"></div>
-    </div>
-  </div>
-
-  <div class="footer">
-    Source: <a href="https://data.transportation.gov" target="_blank" rel="noopener">U.S. DOT Open Data Portal</a> · Consumer Airfare Report Table 2 ·
-    Built by <strong style="color:var(--text-2)">Prajith P</strong>
-  </div>
-</div>
-
-<!-- ════════════════════════════════════════════════════════════════
-     DATA + LOGIC
-═════════════════════════════════════════════════════════════════ -->
-<script>
-// ── DATASET (representative sample of DOT Table 2 format) ────────
-const RAW_DATA = [
-  { rank:1,  origin:"New York, NY",      dest:"Los Angeles, CA",   passengers:3842, q1:218, q2:235, q3:261, q4:224, annual_fare:234, nsmiles:2451, year:2023 },
-  { rank:2,  origin:"Los Angeles, CA",   dest:"San Francisco, CA", passengers:3710, q1:112, q2:118, q3:129, q4:115, annual_fare:118, nsmiles:337,  year:2023 },
-  { rank:3,  origin:"New York, NY",      dest:"Miami, FL",         passengers:3521, q1:198, q2:205, q3:219, q4:202, annual_fare:206, nsmiles:1258, year:2023 },
-  { rank:4,  origin:"Chicago, IL",       dest:"New York, NY",      passengers:3190, q1:185, q2:192, q3:208, q4:188, annual_fare:193, nsmiles:714,  year:2023 },
-  { rank:5,  origin:"Los Angeles, CA",   dest:"Las Vegas, NV",     passengers:3085, q1:88,  q2:96,  q3:108, q4:91,  annual_fare:96,  nsmiles:236,  year:2023 },
-  { rank:6,  origin:"Atlanta, GA",       dest:"New York, NY",      passengers:2980, q1:172, q2:179, q3:194, q4:175, annual_fare:180, nsmiles:865,  year:2023 },
-  { rank:7,  origin:"Dallas, TX",        dest:"Los Angeles, CA",   passengers:2875, q1:159, q2:168, q3:182, q4:163, annual_fare:168, nsmiles:1235, year:2023 },
-  { rank:8,  origin:"Chicago, IL",       dest:"Los Angeles, CA",   passengers:2742, q1:195, q2:204, q3:218, q4:198, annual_fare:204, nsmiles:1745, year:2023 },
-  { rank:9,  origin:"New York, NY",      dest:"Chicago, IL",       passengers:2680, q1:178, q2:186, q3:200, q4:181, annual_fare:186, nsmiles:714,  year:2023 },
-  { rank:10, origin:"Seattle, WA",       dest:"Los Angeles, CA",   passengers:2598, q1:148, q2:155, q3:169, q4:151, annual_fare:156, nsmiles:954,  year:2023 },
-  { rank:11, origin:"Boston, MA",        dest:"New York, NY",      passengers:2510, q1:98,  q2:105, q3:118, q4:101, annual_fare:106, nsmiles:187,  year:2023 },
-  { rank:12, origin:"Denver, CO",        dest:"Los Angeles, CA",   passengers:2430, q1:142, q2:150, q3:163, q4:145, annual_fare:150, nsmiles:862,  year:2023 },
-  { rank:13, origin:"Phoenix, AZ",       dest:"Los Angeles, CA",   passengers:2380, q1:92,  q2:100, q3:112, q4:95,  annual_fare:100, nsmiles:370,  year:2023 },
-  { rank:14, origin:"San Francisco, CA", dest:"New York, NY",      passengers:2290, q1:285, q2:298, q3:312, q4:289, annual_fare:296, nsmiles:2586, year:2023 },
-  { rank:15, origin:"Miami, FL",         dest:"Los Angeles, CA",   passengers:2210, q1:258, q2:271, q3:285, q4:262, annual_fare:269, nsmiles:2757, year:2023 },
-  { rank:16, origin:"Houston, TX",       dest:"New York, NY",      passengers:2150, q1:218, q2:226, q3:241, q4:221, annual_fare:227, nsmiles:1420, year:2023 },
-  { rank:17, origin:"Washington, DC",    dest:"New York, NY",      passengers:2090, q1:115, q2:122, q3:136, q4:118, annual_fare:123, nsmiles:228,  year:2023 },
-  { rank:18, origin:"Las Vegas, NV",     dest:"New York, NY",      passengers:1980, q1:228, q2:238, q3:252, q4:232, annual_fare:238, nsmiles:2246, year:2023 },
-  { rank:19, origin:"Dallas, TX",        dest:"Chicago, IL",       passengers:1930, q1:145, q2:153, q3:166, q4:148, annual_fare:153, nsmiles:803,  year:2023 },
-  { rank:20, origin:"New York, NY",      dest:"Seattle, WA",       passengers:1880, q1:298, q2:312, q3:328, q4:302, annual_fare:310, nsmiles:2408, year:2023 },
-  { rank:21, origin:"Atlanta, GA",       dest:"Los Angeles, CA",   passengers:1840, q1:235, q2:244, q3:258, q4:238, annual_fare:244, nsmiles:1946, year:2023 },
-  { rank:22, origin:"Chicago, IL",       dest:"Miami, FL",         passengers:1790, q1:205, q2:214, q3:228, q4:208, annual_fare:214, nsmiles:1197, year:2023 },
-  { rank:23, origin:"Phoenix, AZ",       dest:"New York, NY",      passengers:1750, q1:255, q2:265, q3:279, q4:258, annual_fare:264, nsmiles:2402, year:2023 },
-  { rank:24, origin:"Denver, CO",        dest:"New York, NY",      passengers:1710, q1:228, q2:238, q3:252, q4:231, annual_fare:237, nsmiles:1771, year:2023 },
-  { rank:25, origin:"Seattle, WA",       dest:"New York, NY",      passengers:1670, q1:288, q2:298, q3:315, q4:292, annual_fare:298, nsmiles:2408, year:2023 },
-  // 2022 data
-  { rank:1,  origin:"New York, NY",      dest:"Los Angeles, CA",   passengers:3620, q1:202, q2:218, q3:244, q4:210, annual_fare:219, nsmiles:2451, year:2022 },
-  { rank:2,  origin:"Los Angeles, CA",   dest:"San Francisco, CA", passengers:3480, q1:98,  q2:105, q3:116, q4:102, annual_fare:105, nsmiles:337,  year:2022 },
-  { rank:3,  origin:"New York, NY",      dest:"Miami, FL",         passengers:3310, q1:178, q2:186, q3:201, q4:183, annual_fare:187, nsmiles:1258, year:2022 },
-  { rank:4,  origin:"Chicago, IL",       dest:"New York, NY",      passengers:2980, q1:165, q2:174, q3:189, q4:168, annual_fare:174, nsmiles:714,  year:2022 },
-  { rank:5,  origin:"Los Angeles, CA",   dest:"Las Vegas, NV",     passengers:2920, q1:78,  q2:86,  q3:98,  q4:82,  annual_fare:86,  nsmiles:236,  year:2022 },
-  { rank:6,  origin:"San Francisco, CA", dest:"New York, NY",      passengers:2180, q1:262, q2:274, q3:290, q4:266, annual_fare:273, nsmiles:2586, year:2022 },
-  { rank:7,  origin:"Atlanta, GA",       dest:"New York, NY",      passengers:2760, q1:155, q2:163, q3:178, q4:159, annual_fare:164, nsmiles:865,  year:2022 },
-  // 2021 data
-  { rank:1,  origin:"New York, NY",      dest:"Los Angeles, CA",   passengers:2890, q1:175, q2:192, q3:218, q4:182, annual_fare:192, nsmiles:2451, year:2021 },
-  { rank:2,  origin:"Los Angeles, CA",   dest:"San Francisco, CA", passengers:2640, q1:82,  q2:90,  q3:102, q4:87,  annual_fare:90,  nsmiles:337,  year:2021 },
-  { rank:3,  origin:"New York, NY",      dest:"Miami, FL",         passengers:2510, q1:148, q2:158, q3:172, q4:153, annual_fare:158, nsmiles:1258, year:2021 },
-  { rank:4,  origin:"Chicago, IL",       dest:"New York, NY",      passengers:2280, q1:138, q2:148, q3:162, q4:141, annual_fare:147, nsmiles:714,  year:2021 },
-  { rank:5,  origin:"San Francisco, CA", dest:"New York, NY",      passengers:1840, q1:240, q2:252, q3:268, q4:244, annual_fare:251, nsmiles:2586, year:2021 },
-];
-
-// derive fare_per_mile
-RAW_DATA.forEach(d => {
-  d.fare_per_mile = +(d.annual_fare / d.nsmiles * 100).toFixed(2);
-});
-
-// ── STATE ────────────────────────────────────────────────────────
-let filtered = [...RAW_DATA];
-let sortCol = 'rank';
-let sortDir = 1;
-let currentPage = 1;
-const PAGE_SIZE = 10;
-let barChartInst, histChartInst, lineChartInst;
-let highlightedRank = null;
-
-// ── CHART DEFAULTS ───────────────────────────────────────────────
-Chart.defaults.color = '#55556a';
-Chart.defaults.font.family = "'Inter', sans-serif";
-Chart.defaults.font.size = 11;
-
-// ── INIT FILTERS ─────────────────────────────────────────────────
-function initFilters() {
-  const years = [...new Set(RAW_DATA.map(d => d.year))].sort((a,b)=>b-a);
-  const sel = document.getElementById('yearFilter');
-  sel.innerHTML = '<option value="all">All Years</option>' +
-    years.map(y => `<option value="${y}">${y}</option>`).join('');
-}
-
-// ── APPLY FILTERS ─────────────────────────────────────────────────
-function applyFilters() {
-  const year = document.getElementById('yearFilter').value;
-  const maxFare = +document.getElementById('fareRange').value;
-  const dist = document.getElementById('distanceFilter').value;
-  const search = document.getElementById('tableSearch').value.toLowerCase().trim();
-
-  filtered = RAW_DATA.filter(d => {
-    if (year !== 'all' && d.year !== +year) return false;
-    if (d.annual_fare > maxFare) return false;
-    if (dist === 'short' && d.nsmiles >= 500) return false;
-    if (dist === 'mid'   && (d.nsmiles < 500 || d.nsmiles > 1500)) return false;
-    if (dist === 'long'  && d.nsmiles <= 1500) return false;
-    if (search && !`${d.origin} ${d.dest}`.toLowerCase().includes(search)) return false;
-    return true;
-  });
-
-  // re-sort
-  filtered.sort((a,b) => sortDir * (a[sortCol] > b[sortCol] ? 1 : -1));
-
-  currentPage = 1;
-  updateAll();
-}
-
-// ── UPDATE ALL ────────────────────────────────────────────────────
-function updateAll() {
-  updateKPIs();
-  updateBarChart();
-  updateHistChart();
-  updateLineChart();
-  renderTable();
-  renderMap();
-}
-
-// ── KPI ───────────────────────────────────────────────────────────
-function updateKPIs() {
-  const fares = filtered.map(d => d.annual_fare);
-  const maxFare = Math.max(...fares);
-  const minFare = Math.min(...fares);
-  const avgFare = fares.length ? (fares.reduce((s,v)=>s+v,0)/fares.length).toFixed(0) : 0;
-  const maxRoute = filtered.find(d => d.annual_fare === maxFare);
-  const minRoute = filtered.find(d => d.annual_fare === minFare);
-
-  document.getElementById('kpiRoutes').textContent = RAW_DATA.length.toLocaleString();
-  document.getElementById('kpiRouteDelta').textContent = `${filtered.length} visible after filters`;
-  document.getElementById('kpiAvgFare').textContent = `$${avgFare}`;
-  document.getElementById('kpiFareDelta').textContent = `↑ vs prior year avg`;
-  document.getElementById('kpiMaxFare').textContent = `$${maxFare}`;
-  document.getElementById('kpiMaxRoute').textContent = maxRoute ? `${maxRoute.origin} → ${maxRoute.dest}` : '—';
-  document.getElementById('kpiMinFare').textContent = `$${minFare}`;
-  document.getElementById('kpiMinRoute').textContent = minRoute ? `${minRoute.origin} → ${minRoute.dest}` : '—';
-}
-
-// ── BAR CHART ─────────────────────────────────────────────────────
-function updateBarChart() {
-  const top20 = [...filtered].sort((a,b)=>b.annual_fare - a.annual_fare).slice(0,20);
-  const labels = top20.map(d => {
-    const o = d.origin.split(',')[0];
-    const de = d.dest.split(',')[0];
-    return `${o}→${de}`;
-  });
-  const values = top20.map(d => d.annual_fare);
-  const highlights = top20.map(d =>
-    d.rank === highlightedRank ? 'rgba(129,140,248,0.9)' : 'rgba(99,102,241,0.6)'
-  );
-
-  if (barChartInst) barChartInst.destroy();
-  barChartInst = new Chart(document.getElementById('barChart'), {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        data: values,
-        backgroundColor: highlights,
-        borderRadius: 6,
-        borderSkipped: false,
-      }]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label: ctx => ` $${ctx.parsed.x} avg fare`,
-          }
-        }
-      },
-      scales: {
-        x: {
-          grid: { color: 'rgba(255,255,255,0.04)' },
-          ticks: { callback: v => `$${v}` }
-        },
-        y: {
-          grid: { display: false },
-          ticks: { font: { size: 10 } }
-        }
-      },
-      onClick: (e, els) => {
-        if (els.length) {
-          const item = top20[els[0].index];
-          highlightedRank = item.rank;
-          scrollToRow(item.rank);
-          updateBarChart();
-        }
-      }
-    }
-  });
-}
-
-// ── HISTOGRAM ─────────────────────────────────────────────────────
-function updateHistChart() {
-  const buckets = {};
-  const step = 50;
-  filtered.forEach(d => {
-    const b = Math.floor(d.annual_fare / step) * step;
-    buckets[b] = (buckets[b] || 0) + 1;
-  });
-  const keys = Object.keys(buckets).map(Number).sort((a,b)=>a-b);
-  const labels = keys.map(k => `$${k}–${k+step}`);
-  const values = keys.map(k => buckets[k]);
-
-  if (histChartInst) histChartInst.destroy();
-  histChartInst = new Chart(document.getElementById('histChart'), {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        data: values,
-        backgroundColor: 'rgba(99,102,241,0.55)',
-        borderColor: 'rgba(99,102,241,0.9)',
-        borderWidth: 1,
-        borderRadius: 4,
-        borderSkipped: false,
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font:{ size:9 } } },
-        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { precision:0 } }
-      }
-    }
-  });
-}
-
-// ── LINE CHART ────────────────────────────────────────────────────
-function updateLineChart() {
-  const years = [...new Set(RAW_DATA.map(d=>d.year))].sort();
-  const avgs = years.map(y => {
-    const rows = RAW_DATA.filter(d=>d.year===y);
-    return +(rows.reduce((s,d)=>s+d.annual_fare,0)/rows.length).toFixed(0);
-  });
-
-  if (lineChartInst) lineChartInst.destroy();
-  lineChartInst = new Chart(document.getElementById('lineChart'), {
-    type: 'line',
-    data: {
-      labels: years,
-      datasets: [{
-        data: avgs,
-        borderColor: '#6366f1',
-        pointBackgroundColor: '#6366f1',
-        pointHoverBackgroundColor: '#818cf8',
-        pointRadius: 5,
-        pointHoverRadius: 7,
-        tension: 0.4,
-        fill: false
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: ctx => ` $${ctx.parsed.y} avg fare` } }
-      },
-      scales: {
-        x: { grid: { color:'rgba(255,255,255,0.04)' } },
-        y: {
-          grid: { color:'rgba(255,255,255,0.04)' },
-          ticks: { callback: v=>`$${v}` }
-        }
-      }
-    }
-  });
-}
-
-// ── TABLE ─────────────────────────────────────────────────────────
-function renderTable() {
-  const tbody = document.getElementById('tableBody');
-  const total = filtered.length;
-  const totalPages = Math.ceil(total / PAGE_SIZE);
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const pageData = filtered.slice(start, start + PAGE_SIZE);
-
-  const fares = filtered.map(d=>d.annual_fare);
-  const maxF = Math.max(...fares);
-  const minF = Math.min(...fares);
-
-  tbody.innerHTML = pageData.map(d => {
-    const isMax = d.annual_fare === maxF;
-    const isMin = d.annual_fare === minF;
-    const fareClass = isMax ? 'fare-pill fare-high' : isMin ? 'fare-pill fare-low' : 'fare-pill';
-    const highlighted = d.rank === highlightedRank ? 'highlighted' : '';
-    return `
-      <tr class="${highlighted}" data-rank="${d.rank}">
-        <td>${d.rank}</td>
-        <td class="city">${d.origin}</td>
-        <td class="city">${d.dest}</td>
-        <td>${d.passengers.toLocaleString()}</td>
-        <td>$${d.q1}</td>
-        <td>$${d.q2}</td>
-        <td>$${d.q3}</td>
-        <td>$${d.q4}</td>
-        <td><span class="${fareClass}">$${d.annual_fare}</span></td>
-        <td>${d.nsmiles.toLocaleString()}</td>
-        <td>${d.fare_per_mile}</td>
-        <td>${d.year}</td>
-      </tr>`;
-  }).join('');
-
-  // row click → highlight bar
-  tbody.querySelectorAll('tr').forEach(tr => {
-    tr.addEventListener('click', () => {
-      highlightedRank = +tr.dataset.rank;
-      updateBarChart();
-      renderTable();
-    });
-  });
-
-  // pagination info
-  document.getElementById('pageInfo').textContent =
-    `Showing ${start+1}–${Math.min(start+PAGE_SIZE,total)} of ${total} routes`;
-
-  // pagination buttons
-  const btns = document.getElementById('pageBtns');
-  btns.innerHTML = '';
-  const addBtn = (label, pg, active=false) => {
-    const b = document.createElement('button');
-    b.className = 'page-btn' + (active ? ' active' : '');
-    b.textContent = label;
-    b.addEventListener('click', () => { currentPage = pg; renderTable(); });
-    btns.appendChild(b);
-  };
-  if (currentPage > 1) addBtn('‹', currentPage-1);
-  for (let p=1; p<=totalPages; p++) {
-    if (p===1||p===totalPages||Math.abs(p-currentPage)<=1) addBtn(p, p, p===currentPage);
-    else if (Math.abs(p-currentPage)===2) {
-      const dots = document.createElement('span');
-      dots.className='page-btn'; dots.textContent='…'; dots.style.cursor='default';
-      btns.appendChild(dots);
-    }
-  }
-  if (currentPage < totalPages) addBtn('›', currentPage+1);
-}
-
-function scrollToRow(rank) {
-  const found = filtered.findIndex(d=>d.rank===rank);
-  if (found === -1) return;
-  currentPage = Math.floor(found / PAGE_SIZE) + 1;
-  renderTable();
-  setTimeout(() => {
-    const row = document.querySelector(`tr[data-rank="${rank}"]`);
-    if (row) row.scrollIntoView({ behavior:'smooth', block:'center' });
-  }, 50);
-}
-
-// ── SORT ──────────────────────────────────────────────────────────
-document.getElementById('dataTable').querySelector('thead').addEventListener('click', e => {
-  const th = e.target.closest('th');
-  if (!th) return;
-  const col = th.dataset.col;
-  if (sortCol === col) sortDir *= -1;
-  else { sortCol = col; sortDir = 1; }
-  document.querySelectorAll('thead th').forEach(t => t.classList.remove('active-sort'));
-  th.classList.add('active-sort');
-  th.querySelector('.sort-icon').textContent = sortDir===1 ? '↑' : '↓';
-  filtered.sort((a,b) => sortDir*(a[col]>b[col]?1:-1));
-  currentPage = 1;
-  renderTable();
-});
-
-// ── CSV EXPORT ────────────────────────────────────────────────────
-document.getElementById('exportBtn').addEventListener('click', () => {
-  const headers = ['Rank','Origin','Destination','Passengers(k)','Q1','Q2','Q3','Q4','AnnualAvgFare','Distance(mi)','FarePerMile(c)','Year'];
-  const rows = filtered.map(d=>[d.rank,`"${d.origin}"`,`"${d.dest}"`,d.passengers,d.q1,d.q2,d.q3,d.q4,d.annual_fare,d.nsmiles,d.fare_per_mile,d.year]);
-  const csv = [headers, ...rows].map(r=>r.join(',')).join('\n');
-  const blob = new Blob([csv], {type:'text/csv'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href=url; a.download='airfare_report_table2.csv'; a.click();
-  URL.revokeObjectURL(url);
-});
-
-// ── SVG MAP ───────────────────────────────────────────────────────
-// Simplified US state paths + hardcoded city coordinates for demo
-const CITY_COORDS = {
-  "New York, NY":      [800, 135],
-  "Los Angeles, CA":   [125, 290],
-  "San Francisco, CA": [80,  200],
-  "Chicago, IL":       [590, 150],
-  "Miami, FL":         [680, 380],
-  "Dallas, TX":        [490, 320],
-  "Atlanta, GA":       [650, 300],
-  "Seattle, WA":       [120, 90],
-  "Boston, MA":        [830, 120],
-  "Denver, CO":        [380, 210],
-  "Phoenix, AZ":       [250, 310],
-  "Houston, TX":       [500, 360],
-  "Washington, DC":    [770, 175],
-  "Las Vegas, NV":     [190, 265],
-};
-
-function renderMap() {
-  const svg = document.getElementById('routeMap');
-  svg.innerHTML = '';
-
-  // — simple US outline rectangle as background (simplified)
-  const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
-  bg.setAttribute('x',0); bg.setAttribute('y',0);
-  bg.setAttribute('width',960); bg.setAttribute('height',560);
-  bg.setAttribute('fill','#0e0e1a');
-  svg.appendChild(bg);
-
-  // — draw a simplified continental US polygon
-  const usPath = document.createElementNS('http://www.w3.org/2000/svg','path');
-  usPath.setAttribute('d',
-    'M 70 80 L 160 55 L 200 65 L 280 55 L 350 70 L 420 60 L 500 70 L 560 60 L 580 75 ' +
-    'L 700 80 L 760 70 L 830 90 L 870 130 L 880 170 L 850 200 L 860 240 L 840 280 ' +
-    'L 800 310 L 780 350 L 740 380 L 700 410 L 660 420 L 620 400 L 580 410 L 540 430 ' +
-    'L 500 440 L 460 420 L 420 430 L 380 410 L 340 420 L 300 400 L 260 380 L 230 360 ' +
-    'L 200 380 L 170 360 L 150 330 L 130 310 L 110 280 L 90 250 L 70 220 L 60 180 L 70 140 Z'
-  );
-  usPath.setAttribute('fill','#10101e');
-  usPath.setAttribute('stroke','#1e1e30');
-  usPath.setAttribute('stroke-width','1');
-  svg.appendChild(usPath);
-
-  // — draw arcs for top 10 routes by passengers
-  const top10 = [...filtered].sort((a,b)=>b.passengers-a.passengers).slice(0,10);
-  const maxPax = Math.max(...top10.map(d=>d.passengers));
-
-  top10.forEach((d, i) => {
-    const o = CITY_COORDS[d.origin];
-    const de = CITY_COORDS[d.dest];
-    if (!o || !de) return;
-
-    const opacity = 0.3 + 0.7*(d.passengers/maxPax);
-    const mx = (o[0]+de[0])/2;
-    const my = Math.min(o[1],de[1]) - 60 - i*5;
-
-    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
-    path.setAttribute('d', `M ${o[0]} ${o[1]} Q ${mx} ${my} ${de[0]} ${de[1]}`);
-    path.setAttribute('class','map-arc');
-    path.setAttribute('opacity', opacity);
-    path.setAttribute('stroke-width', 0.8+1.5*(d.passengers/maxPax));
-
-    const title = document.createElementNS('http://www.w3.org/2000/svg','title');
-    title.textContent = `${d.origin} → ${d.dest} · ${d.passengers.toLocaleString()}k pax · $${d.annual_fare}`;
-    path.appendChild(title);
-    svg.appendChild(path);
-  });
-
-  // — city dots
-  const cities = new Set();
-  top10.forEach(d => { cities.add(d.origin); cities.add(d.dest); });
-  cities.forEach(city => {
-    const c = CITY_COORDS[city];
-    if (!c) return;
-    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
-
-    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    circle.setAttribute('cx',c[0]); circle.setAttribute('cy',c[1]); circle.setAttribute('r',4);
-    circle.setAttribute('fill','#6366f1'); circle.setAttribute('stroke','#0e0e1a'); circle.setAttribute('stroke-width','1.5');
-
-    const label = document.createElementNS('http://www.w3.org/2000/svg','text');
-    label.setAttribute('x',c[0]+7); label.setAttribute('y',c[1]+4);
-    label.setAttribute('font-size','8'); label.setAttribute('fill','#8888aa');
-    label.setAttribute('font-family','Inter,sans-serif');
-    label.textContent = city.split(',')[0];
-
-    g.appendChild(circle); g.appendChild(label);
-    svg.appendChild(g);
-  });
-
-  // legend
-  const legend = document.createElementNS('http://www.w3.org/2000/svg','text');
-  legend.setAttribute('x',12); legend.setAttribute('y', 530);
-  legend.setAttribute('font-size','9'); legend.setAttribute('fill','#55556a');
-  legend.setAttribute('font-family','Inter,sans-serif');
-  legend.textContent = 'Arc thickness & opacity = relative passenger volume · Hover arc for route detail';
-  svg.appendChild(legend);
-}
-
-// ── WIRE UP FILTERS ───────────────────────────────────────────────
-document.getElementById('yearFilter').addEventListener('change', applyFilters);
-document.getElementById('distanceFilter').addEventListener('change', applyFilters);
-document.getElementById('fareRange').addEventListener('input', function() {
-  document.getElementById('fareRangeLabel').textContent = `$${this.value}`;
-  applyFilters();
-});
-document.getElementById('tableSearch').addEventListener('input', applyFilters);
-
-// ── BOOT ──────────────────────────────────────────────────────────
-initFilters();
-applyFilters();
-</script>
-</body>
+    </main>
+    <footer class="footer">
+      Airfare Intelligence · Business analysis portfolio by
+      <a href="https://prajithp.vercel.app/">Prajith P</a>.
+    </footer>
+  </body>
 </html>
